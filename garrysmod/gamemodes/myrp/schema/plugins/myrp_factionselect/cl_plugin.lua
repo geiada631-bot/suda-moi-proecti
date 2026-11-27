@@ -12,6 +12,10 @@ local BASE_W, BASE_H = 1920, 1080
 local MENU_NAME = "myrpFactionMenu"
 local reconnectResumePending = false
 
+-- Original ANEURISM IV inventory art: grimy item slot and dark backdrop.
+local ANIV_SLOT_MAT = Material("aneurism_hud/inv_slot.png", "noclamp")
+local ANIV_INV_BG   = Material("aneurism_hud/ui_panel.png", "noclamp")
+
 local function Log(level, message)
     local colors = {
         INFO = Color(90, 190, 140),
@@ -1815,87 +1819,29 @@ local function BuildInventoryWindow()
     root.characterID = character:GetID()
 
     root.Paint = function(self, width, height)
-        local theme = GetUITheme()
-        surface.SetDrawColor(0, 0, 0, 178)
+        -- Aneurism IV inventory: black room, no MYRP panels or headings.
+        surface.SetDrawColor(0, 0, 0, 255)
         surface.DrawRect(0, 0, width, height)
-
-        draw.RoundedBox(14, windowX - SX(3), windowY - SY(3), windowW + SX(6), windowH + SY(6),
-            Color(theme.accent.r, theme.accent.g, theme.accent.b, 24))
-        draw.RoundedBox(12, windowX, windowY, windowW, windowH, Color(7, 13, 20, 214))
-        draw.RoundedBox(11, windowX + 1, windowY + 1, windowW - 2, windowH - 2, Color(10, 18, 27, 190))
-        surface.SetDrawColor(theme.accent.r, theme.accent.g, theme.accent.b, 112)
-        surface.DrawOutlinedRect(windowX, windowY, windowW, windowH, 1)
-        draw.RoundedBox(4, windowX + SX(2), windowY + SY(1), windowW - SX(4), SY(3),
-            Color(theme.accent.r, theme.accent.g, theme.accent.b, 175))
-
-        draw.SimpleText("MYRP  /  INVENTORY", "MYRP_InvTitle",
-            windowX + pad, windowY + SY(39), Color(226, 235, 244), TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
-        draw.SimpleText("ЛИЧНЫЕ ВЕЩИ И СНАРЯЖЕНИЕ", "MYRP_InvSubtitle",
-            windowX + pad, windowY + SY(73), Color(125, 149, 171), TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
-
-        draw.SimpleText(IsValid(client) and client:Nick() or "UNKNOWN",
-            "MYRP_InvBody", windowX + windowW - SX(82), windowY + SY(42),
-            Color(190, 207, 222), TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
-        draw.SimpleText("C  /  ESC  —  ЗАКРЫТЬ", "MYRP_InvSubtitle",
-            windowX + windowW - SX(82), windowY + SY(72), Color(100, 123, 145), TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
-
-        local gridX = windowX + pad
-        local gridY = windowY + bodyTop
-        local gridW = leftWidth - pad - SX(12)
-
-        draw.RoundedBox(9, gridX, gridY, gridW, bodyHeight, Color(theme.panelInner.r, theme.panelInner.g, theme.panelInner.b, 172))
-        surface.SetDrawColor(theme.accent.r, theme.accent.g, theme.accent.b, 78)
-        surface.DrawOutlinedRect(gridX, gridY, gridW, bodyHeight, 1)
-        draw.SimpleText("СОДЕРЖИМОЕ", "MYRP_InvSection", gridX + SX(18), gridY + SY(24),
-            Color(190, 209, 226), TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
-
-        draw.RoundedBox(9, rightX, gridY, rightWidth, bodyHeight, Color(theme.panelInner.r, theme.panelInner.g, theme.panelInner.b, 172))
-        surface.SetDrawColor(theme.accent.r, theme.accent.g, theme.accent.b, 78)
-        surface.DrawOutlinedRect(rightX, gridY, rightWidth, bodyHeight, 1)
-        draw.SimpleText("ИНФОРМАЦИЯ", "MYRP_InvSection", rightX + SX(18), gridY + SY(24),
-            Color(190, 209, 226), TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
-
-        local itemCount = 0
-        if (inventory and inventory.GetItems) then
-            itemCount = table.Count(inventory:GetItems() or {})
+        if (ANIV_INV_BG and !ANIV_INV_BG:IsError()) then
+            surface.SetMaterial(ANIV_INV_BG)
+            surface.SetDrawColor(60, 64, 58, 38)
+            surface.DrawTexturedRectUV(0, 0, width, height, 0, 0, 1, 1)
         end
+    end
 
-        draw.SimpleText("ПРЕДМЕТОВ: " .. tostring(itemCount), "MYRP_InvBody",
-            rightX + SX(18), gridY + SY(70), Color(145, 169, 190), TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
-        draw.SimpleText("ПКМ  —  ДЕЙСТВИЯ", "MYRP_InvBody",
-            rightX + SX(18), gridY + SY(122), Color(174, 190, 205), TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
-        draw.SimpleText("ПЕРЕТАСКИВАНИЕ  —  ПЕРЕМЕЩЕНИЕ", "MYRP_InvBody",
-            rightX + SX(18), gridY + SY(157), Color(174, 190, 205), TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
-        draw.SimpleText("Предметы и их действия обрабатываются", "MYRP_InvSubtitle",
-            rightX + SX(18), gridY + SY(220), Color(108, 130, 149), TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
-        draw.SimpleText("серверной системой Helix.", "MYRP_InvSubtitle",
-            rightX + SX(18), gridY + SY(246), Color(108, 130, 149), TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
-
-        local walletY = windowY + windowH - walletHeight + SY(4)
-        local cardGap = SX(16)
-        local cardW = math.floor((windowW - pad * 2 - cardGap) * 0.5)
-        local cardH = SY(76)
-        local credits, anamnecites = GetInventoryCurrency(client, character)
-
-        draw.RoundedBox(9, windowX + pad, walletY, cardW, cardH, Color(13, 28, 24, 215))
-        surface.SetDrawColor(theme.accent.r, theme.accent.g, theme.accent.b, 85)
-        surface.DrawOutlinedRect(windowX + pad, walletY, cardW, cardH, 1)
-        draw.SimpleText("КРЕДИТЫ", "MYRP_InvSubtitle", windowX + pad + SX(18), walletY + SY(20),
-            Color(145, 216, 165), TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
-        draw.SimpleText(FormatInventoryNumber(credits), "MYRP_InvMoney",
-            windowX + pad + cardW - SX(18), walletY + SY(42), Color(151, 225, 170), TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
-
-        local anaX = windowX + pad + cardW + cardGap
-        draw.RoundedBox(9, anaX, walletY, cardW, cardH, Color(31, 26, 14, 215))
-        surface.SetDrawColor(theme.accent.r, theme.accent.g, theme.accent.b, 85)
-        surface.DrawOutlinedRect(anaX, walletY, cardW, cardH, 1)
-        draw.SimpleText("АНАМНЕЦИТЫ", "MYRP_InvSubtitle", anaX + SX(18), walletY + SY(20),
-            Color(232, 202, 105), TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
-        draw.SimpleText(FormatInventoryNumber(anamnecites), "MYRP_InvMoney",
-            anaX + cardW - SX(18), walletY + SY(42), Color(245, 211, 111), TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
-
-        draw.SimpleText("MYRP  /  HALF-LIFE UNIVERSE", "MYRP_InvSubtitle",
-            windowX + windowW * 0.5, windowY + windowH - SY(17), Color(79, 98, 117), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+    -- Full-body model of the active character in the middle of the screen.
+    local modelPanel = vgui.Create("DModelPanel", root)
+    local modelW = math.min(math.floor(ScrW() * 0.26), math.floor(SX(460)))
+    local modelH = math.min(math.floor(ScrH() * 0.74), math.floor(SY(760)))
+    modelPanel:SetSize(modelW, modelH)
+    modelPanel:SetPos(math.floor((ScrW() - modelW) * 0.5), math.floor((ScrH() - modelH) * 0.5))
+    if (IsValid(client)) then modelPanel:SetModel(client:GetModel() or "models/humans/group01/male_01.mdl") end
+    modelPanel:SetCamPos(Vector(0, 0, 78))
+    modelPanel:SetLookAt(Vector(0, 0, 46))
+    modelPanel:SetFOV(42)
+    modelPanel:SetMouseInputEnabled(false)
+    function modelPanel:LayoutEntity(ent)
+        if (IsValid(ent)) then ent:SetAngles(Angle(0, 205, 0)) end
     end
 
     root.OnKeyCodePressed = function(self, keyCode)
@@ -1979,14 +1925,123 @@ local function BuildInventoryWindow()
     local oldInv1 = ix.gui.inv1
     inventoryPanel:SetInventory(inventory)
     inventoryPanel:SetZPos(20)
-    inventoryPanel:SetPos(
-        gridAreaX + math.floor((gridAreaW - inventoryPanel:GetWide()) * 0.5),
-        gridAreaY + math.floor((gridAreaH - inventoryPanel:GetTall()) * 0.5)
-    )
+    -- The panel covers the screen; slots are placed around the model manually.
+    inventoryPanel:SetPos(0, 0)
+    inventoryPanel:SetSize(ScrW(), ScrH())
 
-    -- Helix's ixInventory* net receivers look up ix.gui.inv1 for the active
-    -- character inventory. Register our native panel there to keep the grid
-    -- synchronized after item moves, additions and removals.
+    local slotSize = math.min(math.floor(math.min(SX(76), SY(76))), 92)
+    inventoryPanel:SetIconSize(slotSize)
+
+    local function RingSlotPos(self, slot)
+        local i = (slot.gridX - 1) * self.gridH + slot.gridY
+        local n = self.gridW * self.gridH
+        local a = (i - 1) / n * math.pi * 2 - math.pi * 0.5
+        local rx, ry = ScrW() * 0.32, ScrH() * 0.34
+        return ScrW() * 0.5 + math.cos(a) * rx - slotSize * 0.5,
+               ScrH() * 0.5 + math.sin(a) * ry - slotSize * 0.5
+    end
+
+    local function PaintAnivSlot(slot, w, h)
+        if (ANIV_SLOT_MAT and !ANIV_SLOT_MAT:IsError()) then
+            surface.SetMaterial(ANIV_SLOT_MAT)
+            surface.SetDrawColor(255, 255, 255, 255)
+            surface.DrawTexturedRectUV(0, 0, w, h, 0, 0, 1, 1)
+        else
+            surface.SetDrawColor(35, 35, 35, 120)
+            surface.DrawRect(0, 0, w, h)
+            surface.SetDrawColor(0, 0, 0, 220)
+            surface.DrawOutlinedRect(0, 0, w, h, 1)
+        end
+    end
+
+    inventoryPanel.BuildSlots = function(self)
+        for _, col in pairs(self.slots or {}) do
+            for _, s in ipairs(col) do s:Remove() end
+        end
+        self.slots = {}
+        for x = 1, self.gridW do
+            self.slots[x] = {}
+            for y = 1, self.gridH do
+                local slot = self:Add("DPanel")
+                slot:SetZPos(-999)
+                slot.gridX, slot.gridY = x, y
+                local sx, sy = RingSlotPos(self, slot)
+                slot:SetPos(sx, sy)
+                slot:SetSize(slotSize, slotSize)
+                slot.Paint = PaintAnivSlot
+                self.slots[x][y] = slot
+            end
+        end
+    end
+
+    inventoryPanel.RebuildItems = function(self)
+        for x = 1, self.gridW do
+            for y = 1, self.gridH do
+                local slot = self.slots[x] and self.slots[x][y]
+                if (IsValid(slot)) then
+                    local sx, sy = RingSlotPos(self, slot)
+                    slot:SetPos(sx, sy)
+                    slot:SetSize(slotSize, slotSize)
+                end
+            end
+        end
+        for _, v in pairs(self.panels) do
+            if (IsValid(v) and self.slots[v.gridX] and self.slots[v.gridX][v.gridY]) then
+                v:SetPos(self.slots[v.gridX][v.gridY]:GetPos())
+                v:SetSize(v.gridW * slotSize, v.gridH * slotSize)
+            end
+        end
+    end
+
+    -- Drop detection: the nearest ring slot becomes the Helix grid cell.
+    inventoryPanel.ReceiveDrop = function(self, panels, bDropped, menuIndex, x, y)
+        local panel = panels[1]
+        if (!IsValid(panel)) then self.previewPanel = nil return end
+        local best, bestDist = nil, math.huge
+        for gx = 1, self.gridW do
+            for gy = 1, self.gridH do
+                local slot = self.slots[gx] and self.slots[gx][gy]
+                if (IsValid(slot)) then
+                    local sx, sy = slot:GetPos()
+                    local dx, dy = sx + slotSize * 0.5 - x, sy + slotSize * 0.5 - y
+                    local d = dx * dx + dy * dy
+                    if (d < bestDist) then bestDist, best = d, slot end
+                end
+            end
+        end
+        if (bDropped and best) then
+            local inv = ix.item.inventories[self.invID]
+            if (inv and panel.OnDrop) then panel:OnDrop(true, self, inv, best.gridX, best.gridY) end
+            self.previewPanel = nil
+        else
+            self.previewPanel = panel
+            self.previewX = x
+            self.previewY = y
+        end
+    end
+
+    inventoryPanel:BuildSlots()
+    inventoryPanel:RebuildItems()
+
+    -- Item names under the icons, like in Aneurism IV.
+    for _, itemPanel in pairs(inventoryPanel.panels) do
+        if (IsValid(itemPanel)) then
+            local oldExtra = itemPanel.ExtraPaint
+            itemPanel.ExtraPaint = function(this, w, h)
+                if (oldExtra) then oldExtra(this, w, h) end
+                local it = this:GetItemTable()
+                if (it) then
+                    local name = it.GetName and it:GetName() or it.name or "ITEM"
+                    local col = Color(224, 224, 214, 255)
+                    if (it.color and IsColor(it.color)) then col = it.color end
+                    draw.SimpleText(name, "MYRP_InvBody", w * 0.5, h + 10, col,
+                        TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+                end
+            end
+        end
+    end
+
+    -- Register our native panel so Helix keeps the grid synchronized.
     root.inventoryPanel = inventoryPanel
     root.previousInv1 = oldInv1
     ix.gui.inv1 = inventoryPanel

@@ -97,6 +97,7 @@ aneurism_hud/
 │  ├─ icon_leg.png                  -- game-icons.net: нога (16×16)
 │  ├─ bar_frame.png                 -- оригинальная капсула из игры (265×39)
 │  ├─ bar_noise.png                 -- оригинальный шум из игры (128×32)
+│  ├─ inv_slot.png                   -- настоящий слот инвентаря Aneurism IV (128×128)
 │  ├─ ui_button_bg.png              -- настоящая кнопка interaction menu (352×48)
 │  ├─ ui_panel.png                  -- настоящий фон interaction menu (640×576)
 │  └─ *.vmt                         -- материалы с $pointsample (пиксельная фильтрация)
