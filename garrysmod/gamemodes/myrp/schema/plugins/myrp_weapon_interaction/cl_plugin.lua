@@ -360,20 +360,8 @@ hook.Add("HUDPaint", "MYRP_WeaponInteraction_TargetUI", function()
     local drawX, drawY = x + slide, y + slide * 0.35
     local alpha = math.floor(255 * menuProgress)
 
-    -- No glowing connector: Aneurism IV prompts are plain plaques.
-    DrawWeaponMenuPanel(drawX, drawY, width, height, theme, accent, alpha)
-
-    draw.SimpleText("MYRP  /  ВЗАИМОДЕЙСТВИЕ", "MYRP_WeaponMenu_Header",
-        drawX + 19, drawY + 18, Color(94, 214, 92, alpha),
-        TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER, 1, Color(0, 0, 0, alpha))
-
-    draw.SimpleText(menuDisplayName, "MYRP_WeaponMenu_Title",
-        drawX + 19, drawY + 47, Color(232, 232, 222, alpha),
-        TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER, 1, Color(0, 0, 0, alpha))
-
-    draw.SimpleText("ДЕЙСТВИЕ", "MYRP_WeaponMenu_Header",
-        drawX + 20, drawY + 78, Color(126, 132, 118, alpha),
-        TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER, 1, Color(0, 0, 0, alpha))
+    -- Only the buttons are drawn: no panel, header, title or hint lines.
+    local rowStart = drawY + math.max(4, (height - #currentActionNames * 28) * 0.5)
 
     for i = 1, #currentActionNames do
         local selected = selectedAction == i
@@ -381,7 +369,7 @@ hook.Add("HUDPaint", "MYRP_WeaponInteraction_TargetUI", function()
         local targetRowProgress = selected and 1 or 0
         menuRowProgress[i] = Lerp(1 - math.exp(-frameTime * 14), menuRowProgress[i], targetRowProgress)
 
-        local rowY = drawY + 91 + (i - 1) * 27
+        local rowY = rowStart + (i - 1) * 28
         local rowAmount = menuRowProgress[i]
         local rowAlpha = alpha * rowAmount
 
@@ -422,23 +410,7 @@ hook.Add("HUDPaint", "MYRP_WeaponInteraction_TargetUI", function()
         draw.SimpleText(label, font, bx + 30, by + bh * 0.5, textColor,
             TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER, 1, Color(0, 0, 0, alpha))
 
-        if (selected and !enabled) then
-            draw.SimpleText("НЕДОСТУПНО", "MYRP_WeaponMenu_Header",
-                drawX + width - 22, rowY + 12, Color(140, 145, 152, alpha),
-                TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
-        end
     end
-
-    surface.SetDrawColor(94, 214, 92, math.floor(alpha * 0.18))
-    surface.DrawLine(drawX + 18, drawY + 151, drawX + width - 18, drawY + 151)
-
-    draw.SimpleText(isCorpse and "УДЕРЖИВАЙ E  /  ТАЩИТЬ" or "УДЕРЖИВАЙ E  /  ФИЗИЧЕСКИ ПОДНЯТЬ", "MYRP_WeaponMenu_Hint",
-        drawX + 19, drawY + 166, Color(216, 216, 206, alpha),
-        TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
-
-    draw.SimpleText("КОЛЕСО — ВЫБОР     ·     E — ПОДТВЕРДИТЬ", "MYRP_WeaponMenu_Hint",
-        drawX + 19, drawY + 186, Color(94, 214, 92, alpha),
-        TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
 end)
 
 -- MYRP_PhysicalHold_Client
