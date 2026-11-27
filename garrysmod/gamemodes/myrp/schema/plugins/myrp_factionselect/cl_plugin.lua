@@ -15,6 +15,11 @@ local reconnectResumePending = false
 -- Original ANEURISM IV inventory art: grimy item slot and dark backdrop.
 local ANIV_SLOT_MAT = Material("aneurism_hud/inv_slot.png", "noclamp")
 local ANIV_INV_BG   = Material("aneurism_hud/ui_panel.png", "noclamp")
+-- The exact font from the game (TMP "SpecialElite SDF Atlas"): Google Fonts
+-- Special Elite, copied verbatim into resource/fonts/SpecialElite-Regular.ttf.
+surface.CreateFont("MYRP_AnivTooltip", {
+    font = "Special Elite", size = 18, weight = 400, antialias = true, extended = true
+})
 
 local function Log(level, message)
     local colors = {
@@ -1942,15 +1947,22 @@ local function BuildInventoryWindow()
     end
 
     local function PaintAnivSlot(slot, w, h)
+        local hovered = slot:IsHovered()
         if (ANIV_SLOT_MAT and !ANIV_SLOT_MAT:IsError()) then
             surface.SetMaterial(ANIV_SLOT_MAT)
-            surface.SetDrawColor(255, 255, 255, 255)
+            surface.SetDrawColor(hovered and 175 or 255, hovered and 220 or 255,
+                hovered and 175 or 255, 255)
             surface.DrawTexturedRectUV(0, 0, w, h, 0, 0, 1, 1)
         else
-            surface.SetDrawColor(35, 35, 35, 120)
+            surface.SetDrawColor(hovered and 55 or 35, hovered and 70 or 35,
+                hovered and 55 or 35, 140)
             surface.DrawRect(0, 0, w, h)
             surface.SetDrawColor(0, 0, 0, 220)
             surface.DrawOutlinedRect(0, 0, w, h, 1)
+        end
+        if (hovered) then
+            surface.SetDrawColor(94, 214, 92, 235)
+            surface.DrawOutlinedRect(0, 0, w, h, 2)
         end
     end
 
@@ -2045,6 +2057,30 @@ local function BuildInventoryWindow()
     root.inventoryPanel = inventoryPanel
     root.previousInv1 = oldInv1
     ix.gui.inv1 = inventoryPanel
+
+    -- Tooltip above/right of the cursor, with the copied game font.
+    local tooltip = vgui.Create("DPanel", root)
+    tooltip:SetSize(ScrW(), ScrH())
+    tooltip:SetPos(0, 0)
+    tooltip:SetZPos(9999)
+    tooltip:SetMouseInputEnabled(false)
+    tooltip.Paint = function(self, w, h)
+        local mx, my = gui.MousePos()
+        for gx = 1, inventoryPanel.gridW do
+            for gy = 1, inventoryPanel.gridH do
+                local slot = inventoryPanel.slots[gx] and inventoryPanel.slots[gx][gy]
+                if (IsValid(slot) and slot:IsHovered()) then
+                    local inv = ix.item.inventories[inventoryPanel.invID]
+                    local it = inv and inv.GetItemAt and inv:GetItemAt(gx, gy) or nil
+                    local text = it and (it.GetName and it:GetName() or it.name or "ITEM") or "empty"
+                    local col = it and Color(214, 48, 38, 255) or Color(228, 228, 216, 255)
+                    draw.SimpleText(text, "MYRP_AnivTooltip", mx + 14, my - 22, col,
+                        TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+                    return
+                end
+            end
+        end
+    end
 
     root:MoveToFront()
     gui.EnableScreenClicker(true)

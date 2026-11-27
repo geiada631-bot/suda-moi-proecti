@@ -103,7 +103,8 @@ aneurism_hud/
 │  └─ *.vmt                         -- материалы с $pointsample (пиксельная фильтрация)
 ├─ resource/fonts/
 │  ├─ Silkscreen-Regular.ttf        -- пиксельный шрифт (OFL)
-│  └─ VT323-Regular.ttf             -- терминальный LCD-шрифт (OFL)
+│  ├─ VT323-Regular.ttf             -- терминальный LCD-шрифт (OFL)
+│  └─ SpecialElite-Regular.ttf      -- точная копия шрифта подсказок из игры
 ├─ tools/
 │  ├─ generate_textures.ps1         -- генератор текстур заново
 │  └─ prepare_icons.py              -- пересборка иконок из исходников (Pillow)
