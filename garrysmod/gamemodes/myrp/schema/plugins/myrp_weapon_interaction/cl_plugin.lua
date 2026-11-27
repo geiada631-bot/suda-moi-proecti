@@ -199,6 +199,13 @@ surface.CreateFont("MYRP_WeaponMenu_Title", {
     font = "Courier New", size = 22, weight = 700, antialias = false, extended = true
 })
 
+-- Several sizes let a long action label shrink instead of overflowing the button.
+for _, size in ipairs({17, 15, 13, 11, 9}) do
+    surface.CreateFont("MYRP_WeaponMenu_Body_" .. size, {
+        font = "Courier New", size = size, weight = 700, antialias = false, extended = true
+    })
+end
+
 surface.CreateFont("MYRP_WeaponMenu_Body", {
     font = "Courier New", size = 17, weight = 700, antialias = false, extended = true
 })
@@ -211,6 +218,9 @@ surface.CreateFont("MYRP_WeaponMenu_Hint", {
 local ANIV_METAL  = Material("aneurism_hud/metal.png", "noclamp")
 local ANIV_CHECK  = Material("aneurism_hud/icon_check.png", "noclamp")
 local ANIV_SQUARE = Material("aneurism_hud/plastic.png", "noclamp")
+-- Exact UI sprites extracted from ANEURISM IV: button_bg (photo 2) and panel.
+local ANIV_BUTTON = Material("aneurism_hud/ui_button_bg.png", "noclamp")
+local ANIV_PANEL  = Material("aneurism_hud/ui_panel.png", "noclamp")
 
 local function DrawGrimyPlate(x, y, w, h, alpha)
     local a = math.Clamp(alpha, 0, 255)
@@ -225,6 +235,28 @@ local function DrawGrimyPlate(x, y, w, h, alpha)
     surface.DrawOutlinedRect(x, y, w, h, 1)
     surface.SetDrawColor(0, 0, 0, math.floor(a * 0.8))
     surface.DrawOutlinedRect(x + 2, y + 2, w - 4, h - 4, 1)
+end
+
+-- Pick the largest font that fits, then truncate with "..." as a last resort.
+-- Guarantees the label never spills outside the button plaque.
+local function FitButtonText(text, maxWidth)
+    local sizes = {17, 15, 13, 11, 9}
+    for _, size in ipairs(sizes) do
+        local font = "MYRP_WeaponMenu_Body_" .. size
+        surface.SetFont(font)
+        local w = select(1, surface.GetTextSize(text))
+        if (w <= maxWidth) then return font, text end
+    end
+
+    local font = "MYRP_WeaponMenu_Body_9"
+    surface.SetFont(font)
+    local short = tostring(text)
+    while (#short > 1) do
+        local w = select(1, surface.GetTextSize(short .. "..."))
+        if (w <= maxWidth) then return font, short .. "..." end
+        short = string.sub(short, 1, #short - 1)
+    end
+    return font, "..."
 end
 
 local function FadeColor(color, alpha)
@@ -262,10 +294,16 @@ local function DrawConnector(entity, x, y, width, height, accent, alpha)
 end
 
 local function DrawWeaponMenuPanel(x, y, width, height, theme, accent, alpha)
-    -- Aneurism IV look: one grimy metal plaque, no blue glass terminal frame.
-    DrawGrimyPlate(x, y, width, height, alpha)
-    surface.SetDrawColor(94, 214, 92, math.floor(alpha * 0.55))
-    surface.DrawLine(x + 1, y + 1, x + width - 2, y + 1)
+    -- The exact background sprite from ANEURISM IV (dark scratched panel).
+    if (ANIV_PANEL and !ANIV_PANEL:IsError()) then
+        surface.SetMaterial(ANIV_PANEL)
+        surface.SetDrawColor(255, 255, 255, alpha)
+        surface.DrawTexturedRectUV(x, y, width, height, 0, 0, 1, 1)
+    else
+        DrawGrimyPlate(x, y, width, height, alpha)
+    end
+    surface.SetDrawColor(94, 214, 92, math.floor(alpha * 0.35))
+    surface.DrawOutlinedRect(x, y, width, height, 1)
 end
 
 hook.Add("HUDPaint", "MYRP_WeaponInteraction_TargetUI", function()
@@ -347,19 +385,27 @@ hook.Add("HUDPaint", "MYRP_WeaponInteraction_TargetUI", function()
         local rowAmount = menuRowProgress[i]
         local rowAlpha = alpha * rowAmount
 
-        -- Each action is its own grimy plaque, like the prompts in ANEURISM IV.
-        DrawGrimyPlate(drawX + 10, rowY, width - 20, 24, alpha)
+        -- One action == one button, drawn with the REAL game button_bg sprite.
+        local bx, by = drawX + 10, rowY
+        local bw, bh = width - 20, 26
+        if (ANIV_BUTTON and !ANIV_BUTTON:IsError()) then
+            surface.SetMaterial(ANIV_BUTTON)
+            surface.SetDrawColor(255, 255, 255, alpha)
+            surface.DrawTexturedRectUV(bx, by, bw, bh, 0, 0, 1, 1)
+        else
+            DrawGrimyPlate(bx, by, bw, bh, alpha)
+        end
 
         local icon = selected and ANIV_CHECK or ANIV_SQUARE
         if (icon and !icon:IsError()) then
             surface.SetMaterial(icon)
             surface.SetDrawColor(selected and Color(94, 214, 92, rowAlpha)
                 or Color(126, 92, 56, alpha))
-            surface.DrawTexturedRect(drawX + 16, rowY + 5, 14, 14)
+            surface.DrawTexturedRect(bx + 6, by + 6, 14, 14)
         end
         if (selected) then
-            surface.SetDrawColor(94, 214, 92, math.floor(alpha * 0.8))
-            surface.DrawOutlinedRect(drawX + 10, rowY, width - 20, 24, 1)
+            surface.SetDrawColor(94, 214, 92, math.floor(alpha * 0.85))
+            surface.DrawOutlinedRect(bx, by, bw, bh, 1)
         end
 
         local textColor
@@ -371,8 +417,9 @@ hook.Add("HUDPaint", "MYRP_WeaponInteraction_TargetUI", function()
             textColor = Color(216, 216, 206, alpha)
         end
 
-        draw.SimpleText(currentActionNames[i], "MYRP_WeaponMenu_Body",
-            drawX + 38, rowY + 12, textColor,
+        -- Shrink/truncate so the label always stays inside the button.
+        local font, label = FitButtonText(currentActionNames[i], bw - 34)
+        draw.SimpleText(label, font, bx + 30, by + bh * 0.5, textColor,
             TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER, 1, Color(0, 0, 0, alpha))
 
         if (selected and !enabled) then
