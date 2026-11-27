@@ -17,7 +17,7 @@
 | [File:HUDBarsUpdate17.png](https://aneurism.wiki.gg/wiki/File:HUDBarsUpdate17.png), [File:Inventory.png](https://aneurism.wiki.gg/wiki/File:Inventory.png), [File:Locationfinder.png](https://aneurism.wiki.gg/wiki/File:Locationfinder.png) | Палитра: болотный зелёный, ржавый металл, грязная бумага; пиксельный шрифт; зелёные рамки; цветные токены в тексте. Скопировано в `docs/refs/` |
 | [Console Commands](https://aneurism.wiki.gg/wiki/Console_Commands_/_Server_Hosting) | В игре есть команда `togglehud` — она реализована |
 
-> Важное отличие от ТЗ: в игре кнопка голосовой трансляции — **X**, а не C. В аддоне `X` используется для **текстового фракционного чата** (по вашей просьбе), а `C` остался визуальным индикатором передачи. Оба — конвары: `aniv_hud_radio_chat_key`, `aniv_hud_broadcast_key`.
+> Важное отличие от ТЗ: в игре кнопка голосовой трансляции — **X**, а не C. В аддоне `X` используется для **текстового фракционного чата** (по вашей просьбе), а `C` остался визуальным индикатором передачи **и** открывает инвентарь по книге (по вашей просьбе). `Q` больше не открывает инвентарь. Конвары: `aniv_hud_radio_chat_key`, `aniv_hud_broadcast_key`, `aniv_hud_inventory_key`.
 
 > Фракционный канал не выдуман: вики прямо говорит, что у Cortex и Scum **разные каналы** («they cannot hear each other»), а текстовые сообщения фракции отправляются префиксом `//`. В `myrp` роли фракций заданы в `schema/factions/sh_combine.lua` и `sh_resistance.lua`.
 
@@ -132,7 +132,7 @@ aneurism_hud/
 | Отменить ввод (рация остаётся включённой) | **Esc** | — |
 | Вернуть обычный чат | повторный клик по рации (выключить её) | — |
 | Визуальный индикатор передачи (удерживать) | **C** | `aniv_hud_broadcast_key` |
-| Открыть/закрыть инвентарь | **Q** или клик по книге | `aniv_hud_inventory_key` |
+| Открыть/закрыть инвентарь | **C** или клик по книге (`Q` убран) | `aniv_hud_inventory_key` |
 | Взаимодействие с HUD (курсор на время удержания) | **TAB** | `aniv_hud_ui_key` |
 | Взаимодействие с объектом (Grab/Search) | **E** | `aniv_hud_interact_key` |
 | Скрыть/показать весь HUD | консоль | `togglehud` |
@@ -153,7 +153,7 @@ aneurism_hud/
 | `aniv_hud_radio_chat_key` | `X` | Открытие фракционного чата при включённой рации |
 | `aniv_hud_faction_chat` | `1` | Маршрутизация сообщений только своей фракции |
 | `aniv_hud_interact_key` | `E` | Кнопка взаимодействия |
-| `aniv_hud_inventory_key` | `Q` | Кнопка инвентаря |
+| `aniv_hud_inventory_key` | `C` | Кнопка инвентаря (`Q` отключён) |
 | `aniv_hud_ui_key` | `TAB` | Кнопка режима курсора |
 | `aniv_hud_free_cursor` | `0` | Постоянно видимый курсор (для теста кликов) |
 | `aniv_hud_ads_click` | `0` | Курсор при прицеливании (правый ЛКМ), чтобы рация была кликабельна. По умолчанию выключено, т.к. мешает прицеливанию |
