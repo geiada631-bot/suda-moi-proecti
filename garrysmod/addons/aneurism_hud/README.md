@@ -1,6 +1,6 @@
 # ANEURISM IV HUD для Garry's Mod
 
-Адаптивный HUD в стиле **ANEURISM IV**: рация с динамическим LCD и **фракционным чатом**, book/инвентарь с символом Ψ и счётчиком, **две полосы состояния** (`BLOOD` — здоровье, `AIR` — энергия/stamina) и контекстные подсказки `Grab` / `Search`. Плюс лёгкий CRT-эффект (скан-линии, зелёный оттенок, затемнение краёв).
+Адаптивный HUD в стиле **ANEURISM IV**: рация с динамическим LCD и **фракционным чатом**, **две полосы состояния** (`BLOOD` — здоровье, `AIR` — энергия/stamina) и контекстные подсказки `Grab` / `Search`. Плюс лёгкий CRT-эффект (скан-линии, зелёный оттенок, затемнение краёв). Книжка-счётчик и VGUI-инвентарь полностью удалены по просьбе пользователя.
 
 Версия **1.1.0** добавляет фракционную рацию (`F3` → клик по рации → `X` → чат → клик для возврата в обычный чат) и две полосы с **настоящими спрайтами из игры** (вместо четырёх иконок). Старые иконки можно вернуть конваром `aniv_hud_bars_enabled 0`.
 
@@ -17,7 +17,7 @@
 | [File:HUDBarsUpdate17.png](https://aneurism.wiki.gg/wiki/File:HUDBarsUpdate17.png), [File:Inventory.png](https://aneurism.wiki.gg/wiki/File:Inventory.png), [File:Locationfinder.png](https://aneurism.wiki.gg/wiki/File:Locationfinder.png) | Палитра: болотный зелёный, ржавый металл, грязная бумага; пиксельный шрифт; зелёные рамки; цветные токены в тексте. Скопировано в `docs/refs/` |
 | [Console Commands](https://aneurism.wiki.gg/wiki/Console_Commands_/_Server_Hosting) | В игре есть команда `togglehud` — она реализована |
 
-> Важное отличие от ТЗ: в игре кнопка голосовой трансляции — **X**, а не C. В аддоне `X` используется для **текстового фракционного чата** (по вашей просьбе), а `C` остался визуальным индикатором передачи. **VGUI-меню инвентаря полностью удалено**: ни `C`, ни `Q`, ни клик по книге его не открывают — книга осталась только счётчиком предметов. Конвары: `aniv_hud_radio_chat_key`, `aniv_hud_broadcast_key`.
+> Важное отличие от ТЗ: в игре кнопка голосовой трансляции — **X**, а не C. В аддоне `X` используется для **текстового фракционного чата** (по вашей просьбе), а `C` остался визуальным индикатором передачи. **VGUI-инвентарь и книжка-счётчик полностью удалены**: в HUD их больше нет. Конвары: `aniv_hud_radio_chat_key`, `aniv_hud_broadcast_key`.
 
 > Фракционный канал не выдуман: вики прямо говорит, что у Cortex и Scum **разные каналы** («they cannot hear each other»), а текстовые сообщения фракции отправляются префиксом `//`. В `myrp` роли фракций заданы в `schema/factions/sh_combine.lua` и `sh_resistance.lua`.
 
@@ -32,7 +32,7 @@
 * Аддон установлен в `D:\steamcmd\Server\garrysmod\addons\aneurism_hud`.
 * Добавлен мост-плагин `D:\steamcmd\Server\garrysmod\gamemodes\myrp\schema\plugins\myrp_zz_aniv_hud\`.
   Он отключает старый HUD-плагин `myrp_hud` (панель HP/ARM/STM + патроны) и подаёт в ANIV HUD живые данные Helix:
-  `Health → blood`, `LocalVar("stm") → air/leg`, `character data "sanity" → sanity`, инвентарь персонажа → счётчик на книге.
+  `Health → blood`, `LocalVar("stm") → air/leg`, `character data "sanity" → sanity`. Инвентарь персонажа больше нигде не отображается.
   Плагин загружается последним (префикс `zz`), поэтому его `hook.Remove("HUDPaint", "MYRP.CustomHUD.Paint")` срабатывает после регистрации старого HUD.
 * Проверить состояние: консоль `myrp_aniv_hud_status`.
 * Чтобы вернуть старый HUD — отключите/удалите папку `myrp_zz_aniv_hud` (Premium/Helix plugin manager) или папку аддона.
@@ -81,12 +81,11 @@ aneurism_hud/
 │  │  ├─ aniv_hud_init.lua          -- конфиг, конвары, шрифты, 1:1-хелперы, API
 │  │  └─ aniv_hud_resources.lua     -- resource.AddFile() для клиентских файлов
 │  └─ autorun/client/
-│     ├─ aniv_hud_core.lua          -- отрисовка (рация, книга, 6 полос, legacy-иконки, подсказки, CRT)
+│     ├─ aniv_hud_core.lua          -- отрисовка (рация, 2 полосы, legacy-иконки, подсказки, CRT)
 │     ├─ aniv_hud_input.lua         -- клавиши, курсор, клики, E-взаимодействие
 │     └─ (aniv_hud_inventory.lua удалён — VGUI-инвентарь убран полностью)
 ├─ materials/aneurism_hud/
 │  ├─ walkie_talkie.png             -- спрайт рации с вики (371×413)
-│  ├─ book_cover.png                -- процедурная потёртая обложка (256×320)
 │  ├─ paper.png                     -- процедурная старая бумага (128×128)
 │  ├─ plastic.png                   -- процедурный тёмный пластик (128×128)
 │  ├─ metal.png                     -- процедурный оксидированный металл (128×128)
@@ -114,7 +113,7 @@ aneurism_hud/
    └─ measurements.json             -- ВСЕ измерения в пикселях + UV + hex-цвета
 ```
 
-Текстуры `paper/plastic/metal/book_cover` сгенерированы скриптом `tools/generate_textures.ps1` (только .NET, без внешних зависимостей). Если сервис генерации изображений недоступен — перезапустите скрипт, чтобы получить новые вариации (измените сид `$rnd = New-Object System.Random(4815)`).
+Текстуры `paper/plastic/metal` сгенерированы скриптом `tools/generate_textures.ps1` (только .NET, без внешних зависимостей). Если сервис генерации изображений недоступен — перезапустите скрипт, чтобы получить новые вариации (измените сид `$rnd = New-Object System.Random(4815)`).
 
 Иконки `blood`, `skull`, `eye`, `check` — это те же самые 16×16-спрайты, что лежат в `data.unity3d` игры (извлечены UnityPy). Кость и нога взяты из того же набора **game-icons.net**, который использовали разработчики, поэтому толщина штриха и антиалиасинг совпадают. Иконки рисуются белым спрайтом с `$vertexcolor`-подкраской: тёмный контур + яркая заливка снизу вверх.
 
@@ -176,9 +175,6 @@ ANIV.SetStat("bone", 55)   --         -> сломанная кость (legacy-�
 ANIV.SetBlood(70)          --         -> полоса BLOOD
 ANIV.SetAir(55)            --         -> полоса AIR (stamina)
 
-ANIV.SetInventory({ "Ration", "Pipe", "Bandage" })
-ANIV.AddItem("Metal Ore")
-ANIV.RemoveItem(1)
 ANIV.SetRadioActive(true)      -- включить фракционную рацию (стартует выключенной)
 ANIV.IsRadioActive()
 ANIV.ToggleRadio()
@@ -187,8 +183,9 @@ ANIV.ToggleCursorUnlocked()    -- то же, что F3
 ANIV.SetMuted(true)            -- алиас: muted == not radioActive
 ANIV.SetBroadcasting(true)
 ANIV.ToggleHUD()
-ANIV.OpenInventory() / ANIV.CloseInventory()
 ```
+
+Старые `SetInventory/AddItem/RemoveItem/InventoryCount/OpenInventory/CloseInventory/ToggleInventory` — пустые заглушки: инвентарь вырезан полностью.
 
 Хуки, которые можно ловить:
 
@@ -199,16 +196,13 @@ hook.Add("ANIV_RadioChatStateChanged",  "x", function(open, initialText) end)
 hook.Add("ANIV_CursorUnlockedChanged",  "x", function(unlocked) end)
 hook.Add("ANIV_RadioMessageReceived",   "x", function(sender, uid, name, text) end)
 hook.Add("ANIV_MuteChanged",            "x", function(muted) end)
-hook.Add("ANIV_InventoryChanged",       "x", function(list) end)
 hook.Add("ANIV_Interact",               "x", function(prompt, ent) end) -- "Grab"/"Search"
-hook.Add("ANIV_ItemDropped",            "x", function(name) end)
 ```
 
 Сервер → клиент (необязательно, пример в `docs/example_server.lua`):
 
 ```lua
 net.Start("ANIV_SetStat") net.WriteString("blood") net.WriteFloat(62) net.Send(ply)
-net.Start("ANIV_SetInventory") net.WriteTable({"Ration","Pipe"}) net.Send(ply)
 ```
 
 ### Подсказки над объектами
@@ -217,7 +211,6 @@ HUD сам определяет тип по классу сущности. Мо�
 
 ```lua
 ENT.ANIV_HudPrompt     = "Grab"         -- или "Search", или false чтобы скрыть
-ENT.ANIV_ItemName      = "Ration"       -- имя для инвентаря
 ENT.ANIV_RemoveOnGrab  = true           -- удалить объект после picked up
 ENT.ANIV_Grabbable     = true           -- Force «Grab»
 ```
