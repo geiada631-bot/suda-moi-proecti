@@ -189,37 +189,43 @@ local menuProgress = 0
 local menuDisplayName = "Оружие"
 local menuRowProgress = {0, 0}
 
+-- ANEURISM IV style: non-antialiased typewriter pixel text. Courier New is
+-- used instead of Silkscreen because all MYRP labels are Cyrillic.
 surface.CreateFont("MYRP_WeaponMenu_Header", {
-    font = "Roboto",
-    size = 13,
-    weight = 800,
-    antialias = true,
-    extended = true
+    font = "Courier New", size = 12, weight = 700, antialias = false, extended = true
 })
 
 surface.CreateFont("MYRP_WeaponMenu_Title", {
-    font = "Roboto",
-    size = 21,
-    weight = 700,
-    antialias = true,
-    extended = true
+    font = "Courier New", size = 22, weight = 700, antialias = false, extended = true
 })
 
 surface.CreateFont("MYRP_WeaponMenu_Body", {
-    font = "Roboto",
-    size = 16,
-    weight = 500,
-    antialias = true,
-    extended = true
+    font = "Courier New", size = 17, weight = 700, antialias = false, extended = true
 })
 
 surface.CreateFont("MYRP_WeaponMenu_Hint", {
-    font = "Roboto",
-    size = 13,
-    weight = 500,
-    antialias = true,
-    extended = true
+    font = "Courier New", size = 12, weight = 700, antialias = false, extended = true
 })
+
+-- Original in-game textures for the grimy plaques and the green check mark.
+local ANIV_METAL  = Material("aneurism_hud/metal.png", "noclamp")
+local ANIV_CHECK  = Material("aneurism_hud/icon_check.png", "noclamp")
+local ANIV_SQUARE = Material("aneurism_hud/plastic.png", "noclamp")
+
+local function DrawGrimyPlate(x, y, w, h, alpha)
+    local a = math.Clamp(alpha, 0, 255)
+    surface.SetDrawColor(10, 11, 10, math.floor(a * 0.94))
+    surface.DrawRect(x, y, w, h)
+    if (ANIV_METAL and !ANIV_METAL:IsError()) then
+        surface.SetMaterial(ANIV_METAL)
+        surface.SetDrawColor(120, 124, 116, math.floor(a * 0.42))
+        surface.DrawTexturedRectUV(x, y, w, h, 0, 0, w / 128, h / 128)
+    end
+    surface.SetDrawColor(46, 50, 42, a)
+    surface.DrawOutlinedRect(x, y, w, h, 1)
+    surface.SetDrawColor(0, 0, 0, math.floor(a * 0.8))
+    surface.DrawOutlinedRect(x + 2, y + 2, w - 4, h - 4, 1)
+end
 
 local function FadeColor(color, alpha)
     return Color(color.r, color.g, color.b, math.Clamp(alpha, 0, 255))
@@ -256,30 +262,10 @@ local function DrawConnector(entity, x, y, width, height, accent, alpha)
 end
 
 local function DrawWeaponMenuPanel(x, y, width, height, theme, accent, alpha)
-    local pulse = (math.sin(CurTime() * 2.1) + 1) * 0.5
-    local glow = theme.glow or accent
-    local panel = theme.panel or Color(8, 15, 22, 220)
-    local inner = theme.panelInner or Color(15, 25, 36, 220)
-
-    draw.RoundedBox(11, x - 4, y - 4, width + 8, height + 8,
-        Color(glow.r, glow.g, glow.b, math.floor(alpha * (0.07 + pulse * 0.035))))
-    draw.RoundedBox(9, x, y, width, height,
-        Color(panel.r, panel.g, panel.b, math.floor(alpha * 0.94)))
-    draw.RoundedBox(8, x + 1, y + 1, width - 2, height - 2,
-        Color(inner.r, inner.g, inner.b, math.floor(alpha * 0.91)))
-
-    surface.SetDrawColor(accent.r, accent.g, accent.b, math.floor(alpha * 0.62))
-    surface.DrawOutlinedRect(x, y, width, height, 1)
-
-    draw.RoundedBox(3, x + 2, y + 2, width - 4, 3,
-        Color(accent.r, accent.g, accent.b, math.floor(alpha * 0.78)))
-
-    -- Small technical corner marks give the panel the MYRP terminal look.
-    surface.SetDrawColor(accent.r, accent.g, accent.b, math.floor(alpha * 0.65))
-    surface.DrawLine(x + 12, y + 12, x + 28, y + 12)
-    surface.DrawLine(x + 12, y + 12, x + 12, y + 25)
-    surface.DrawLine(x + width - 12, y + height - 12, x + width - 28, y + height - 12)
-    surface.DrawLine(x + width - 12, y + height - 12, x + width - 12, y + height - 25)
+    -- Aneurism IV look: one grimy metal plaque, no blue glass terminal frame.
+    DrawGrimyPlate(x, y, width, height, alpha)
+    surface.SetDrawColor(94, 214, 92, math.floor(alpha * 0.55))
+    surface.DrawLine(x + 1, y + 1, x + width - 2, y + 1)
 end
 
 hook.Add("HUDPaint", "MYRP_WeaponInteraction_TargetUI", function()
@@ -336,23 +322,20 @@ hook.Add("HUDPaint", "MYRP_WeaponInteraction_TargetUI", function()
     local drawX, drawY = x + slide, y + slide * 0.35
     local alpha = math.floor(255 * menuProgress)
 
-    if (targetVisible) then
-        DrawConnector(entity, drawX, drawY, width, height, accent, alpha)
-    end
-
+    -- No glowing connector: Aneurism IV prompts are plain plaques.
     DrawWeaponMenuPanel(drawX, drawY, width, height, theme, accent, alpha)
 
     draw.SimpleText("MYRP  /  ВЗАИМОДЕЙСТВИЕ", "MYRP_WeaponMenu_Header",
-        drawX + 19, drawY + 18, FadeColor(accent, alpha),
-        TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+        drawX + 19, drawY + 18, Color(94, 214, 92, alpha),
+        TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER, 1, Color(0, 0, 0, alpha))
 
     draw.SimpleText(menuDisplayName, "MYRP_WeaponMenu_Title",
-        drawX + 19, drawY + 47, Color(235, 242, 249, alpha),
-        TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+        drawX + 19, drawY + 47, Color(232, 232, 222, alpha),
+        TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER, 1, Color(0, 0, 0, alpha))
 
     draw.SimpleText("ДЕЙСТВИЕ", "MYRP_WeaponMenu_Header",
-        drawX + 20, drawY + 78, Color(125, 151, 174, alpha),
-        TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+        drawX + 20, drawY + 78, Color(126, 132, 118, alpha),
+        TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER, 1, Color(0, 0, 0, alpha))
 
     for i = 1, #currentActionNames do
         local selected = selectedAction == i
@@ -364,28 +347,33 @@ hook.Add("HUDPaint", "MYRP_WeaponInteraction_TargetUI", function()
         local rowAmount = menuRowProgress[i]
         local rowAlpha = alpha * rowAmount
 
-        if (rowAmount > 0.01) then
-            draw.RoundedBox(5, drawX + 12, rowY, width - 24, 24,
-                Color(accent.r, accent.g, accent.b, math.floor(rowAlpha * 0.19)))
-            draw.RoundedBox(2, drawX + 12, rowY + 4, 3, 16,
-                Color(accent.r, accent.g, accent.b, math.floor(rowAlpha * 0.95)))
-            draw.RoundedBox(2, drawX + 17, rowY + 4, 1, 16,
-                Color(accent.r, accent.g, accent.b, math.floor(rowAlpha * 0.25)))
+        -- Each action is its own grimy plaque, like the prompts in ANEURISM IV.
+        DrawGrimyPlate(drawX + 10, rowY, width - 20, 24, alpha)
+
+        local icon = selected and ANIV_CHECK or ANIV_SQUARE
+        if (icon and !icon:IsError()) then
+            surface.SetMaterial(icon)
+            surface.SetDrawColor(selected and Color(94, 214, 92, rowAlpha)
+                or Color(126, 92, 56, alpha))
+            surface.DrawTexturedRect(drawX + 16, rowY + 5, 14, 14)
+        end
+        if (selected) then
+            surface.SetDrawColor(94, 214, 92, math.floor(alpha * 0.8))
+            surface.DrawOutlinedRect(drawX + 10, rowY, width - 20, 24, 1)
         end
 
         local textColor
         if (!enabled) then
-            textColor = Color(115, 128, 141, alpha)
+            textColor = Color(96, 98, 88, alpha)
         elseif (selected) then
-            textColor = Color(242, 247, 252, alpha)
+            textColor = Color(94, 214, 92, alpha)
         else
-            textColor = Color(180, 196, 210, alpha)
+            textColor = Color(216, 216, 206, alpha)
         end
 
-        local prefix = selected and "›" or "·"
-        draw.SimpleText(prefix .. "  " .. currentActionNames[i], "MYRP_WeaponMenu_Body",
-            drawX + 25, rowY + 12, textColor,
-            TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+        draw.SimpleText(currentActionNames[i], "MYRP_WeaponMenu_Body",
+            drawX + 38, rowY + 12, textColor,
+            TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER, 1, Color(0, 0, 0, alpha))
 
         if (selected and !enabled) then
             draw.SimpleText("НЕДОСТУПНО", "MYRP_WeaponMenu_Header",
@@ -394,15 +382,15 @@ hook.Add("HUDPaint", "MYRP_WeaponInteraction_TargetUI", function()
         end
     end
 
-    surface.SetDrawColor(accent.r, accent.g, accent.b, math.floor(alpha * 0.24))
+    surface.SetDrawColor(94, 214, 92, math.floor(alpha * 0.18))
     surface.DrawLine(drawX + 18, drawY + 151, drawX + width - 18, drawY + 151)
 
     draw.SimpleText(isCorpse and "УДЕРЖИВАЙ E  /  ТАЩИТЬ" or "УДЕРЖИВАЙ E  /  ФИЗИЧЕСКИ ПОДНЯТЬ", "MYRP_WeaponMenu_Hint",
-        drawX + 19, drawY + 166, Color(205, 217, 228, alpha),
+        drawX + 19, drawY + 166, Color(216, 216, 206, alpha),
         TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
 
     draw.SimpleText("КОЛЕСО — ВЫБОР     ·     E — ПОДТВЕРДИТЬ", "MYRP_WeaponMenu_Hint",
-        drawX + 19, drawY + 186, Color(132, 153, 172, alpha),
+        drawX + 19, drawY + 186, Color(94, 214, 92, alpha),
         TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
 end)
 
