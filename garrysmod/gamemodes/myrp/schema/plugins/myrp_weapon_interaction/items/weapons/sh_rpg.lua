@@ -1,0 +1,10 @@
+ITEM.isWeapon = true
+ITEM.name = "RPG"
+ITEM.description = "Ручной противотанковый гранатомёт."
+ITEM.model = "models/weapons/w_rocket_launcher.mdl"
+ITEM.class = "weapon_rpg"
+ITEM.width = 1
+ITEM.height = 1
+ITEM.category = "Weapons"
+ITEM.isWeapon = true
+ITEM.weaponCategory = "primary"

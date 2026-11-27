@@ -1,0 +1,39 @@
+# Движок и бинарники (скачиваются SteamCMD)
+*.exe
+*.dll
+*.pdb
+*.vdf
+garrysmod/bin/
+garrysmod/platform/
+garrysmod/sourceengine/
+garrysmod/steamapps/
+
+# Карты, скачанный контент, данные сервера
+garrysmod/maps/
+garrysmod/download/
+garrysmod/data/
+garrysmod/materials/
+garrysmod/resource/
+garrysmod/scenes/
+garrysmod/sound/
+garrysmod/models/
+garrysmod/particles/
+garrysmod/html/
+garrysmod/backgrounds/
+garrysmod/fallbacks/
+garrysmod/settings/
+garrysmod/lua/
+
+# Логи и бэкапы
+*.log
+*.bak
+*.bak_*
+*.backup*
+*.old
+*.rar
+*.zip
+**/_backups/
+**/_backup_*/
+**/.git/
+Thumbs.db
+desktop.ini
