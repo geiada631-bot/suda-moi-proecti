@@ -1947,7 +1947,11 @@ local function BuildInventoryWindow()
     end
 
     local function PaintAnivSlot(slot, w, h)
-        local hovered = slot:IsHovered()
+        -- The item icon panel sits above the slot, so IsHovered() is false
+        -- for occupied slots. Test the cursor against the slot rectangle.
+        local mx, my = gui.MousePos()
+        local sx, sy = slot:LocalToScreen(0, 0)
+        local hovered = mx >= sx and mx <= sx + w and my >= sy and my <= sy + h
         if (ANIV_SLOT_MAT and !ANIV_SLOT_MAT:IsError()) then
             surface.SetMaterial(ANIV_SLOT_MAT)
             surface.SetDrawColor(hovered and 175 or 255, hovered and 220 or 255,
@@ -2044,10 +2048,9 @@ local function BuildInventoryWindow()
                 local it = this:GetItemTable()
                 if (it) then
                     local name = it.GetName and it:GetName() or it.name or "ITEM"
-                    local col = Color(224, 224, 214, 255)
-                    if (it.color and IsColor(it.color)) then col = it.color end
-                    draw.SimpleText(name, "MYRP_InvBody", w * 0.5, h + 10, col,
-                        TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+                    -- Same copied game font and red colour as the hover tooltip.
+                    draw.SimpleText(name, "MYRP_AnivTooltip", w * 0.5, h + 10,
+                        Color(214, 48, 38, 255), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
                 end
             end
         end
@@ -2069,7 +2072,13 @@ local function BuildInventoryWindow()
         for gx = 1, inventoryPanel.gridW do
             for gy = 1, inventoryPanel.gridH do
                 local slot = inventoryPanel.slots[gx] and inventoryPanel.slots[gx][gy]
-                if (IsValid(slot) and slot:IsHovered()) then
+                local hit = false
+                if (IsValid(slot)) then
+                    local sx, sy = slot:LocalToScreen(0, 0)
+                    local sw, sh = slot:GetWide(), slot:GetTall()
+                    hit = mx >= sx and mx <= sx + sw and my >= sy and my <= sy + sh
+                end
+                if (hit) then
                     local inv = ix.item.inventories[inventoryPanel.invID]
                     local it = inv and inv.GetItemAt and inv:GetItemAt(gx, gy) or nil
                     local text = it and (it.GetName and it:GetName() or it.name or "ITEM") or "empty"
